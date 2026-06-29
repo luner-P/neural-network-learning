@@ -1,0 +1,2194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>神经网络知识点讲解 - 交互式学习平台</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --accent: #06b6d4;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-light: #334155;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --success: #22c55e;
+            --warning: #f59e0b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            padding: 1rem 2rem;
+            border-bottom: 1px solid var(--bg-light);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--primary);
+        }
+
+        .main-content {
+            margin-top: 70px;
+            min-height: 100vh;
+        }
+
+        .section {
+            display: none;
+            padding: 3rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section-subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 3rem;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px solid var(--bg-light);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(99, 102, 241, 0.1);
+        }
+
+        .card h3 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .card p {
+            color: var(--text-muted);
+            line-height: 1.8;
+        }
+
+        .canvas-container {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 2rem;
+            margin: 2rem 0;
+            border: 1px solid var(--bg-light);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .canvas-title {
+            font-size: 1.2rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        canvas {
+            width: 100%;
+            border-radius: 8px;
+            background: var(--bg-dark);
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: scale(1.05);
+        }
+
+        .btn-secondary {
+            background: var(--bg-light);
+            color: var(--text);
+            border: 1px solid var(--bg-light);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: var(--bg-dark);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+        }
+
+        .slider-container label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            min-width: 80px;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 150px;
+            height: 6px;
+            background: var(--bg-light);
+            border-radius: 3px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: var(--primary);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .formula-box {
+            background: var(--bg-dark);
+            border-left: 4px solid var(--primary);
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 0 8px 8px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            overflow-x: auto;
+        }
+
+        .formula-box .highlight {
+            color: var(--secondary);
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: var(--bg-light);
+            border-radius: 2px;
+            margin: 2rem 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 2px;
+            transition: width 0.5s ease;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--bg-light);
+            padding-bottom: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 0.6rem 1.2rem;
+            cursor: pointer;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.3s;
+            color: var(--text-muted);
+        }
+
+        .tab:hover {
+            background: var(--bg-light);
+            color: var(--text);
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .code-block {
+            background: #0d1117;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            overflow-x: auto;
+            border: 1px solid #30363d;
+        }
+
+        .code-block pre {
+            color: #e6edf3;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .code-keyword { color: #ff7b72; }
+        .code-function { color: #d2a8ff; }
+        .code-string { color: #a5d6ff; }
+        .code-comment { color: #8b949e; }
+        .code-number { color: #79c0ff; }
+
+        .result-display {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(236, 72, 153, 0.1));
+            border: 1px solid var(--primary);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            text-align: center;
+        }
+
+        .result-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .steps {
+            display: flex;
+            justify-content: space-between;
+            margin: 2rem 0;
+            position: relative;
+        }
+
+        .steps::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--bg-light);
+            z-index: 0;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 1;
+        }
+
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .step.active .step-circle {
+            background: var(--primary);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.5);
+        }
+
+        .step-label {
+            margin-top: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .step.active .step-label {
+            color: var(--primary);
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--bg-light);
+        }
+
+        .comparison-table th {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .comparison-table tr:hover {
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .section-title { font-size: 1.8rem; }
+            .card-grid { grid-template-columns: 1fr; }
+            .mobile-menu-btn { display: block; }
+            .steps { flex-wrap: wrap; gap: 1rem; }
+            .steps::before { display: none; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <canvas id="particles-canvas"></canvas>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">NeuralNet 学习平台</div>
+            <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#" class="active" onclick="showSection('overview')">概览</a></li>
+                <li><a href="#" onclick="showSection('neuron')">神经元</a></li>
+                <li><a href="#" onclick="showSection('forward')">前向传播</a></li>
+                <li><a href="#" onclick="showSection('activation')">激活函数</a></li>
+                <li><a href="#" onclick="showSection('backprop')">反向传播</a></li>
+                <li><a href="#" onclick="showSection('architecture')">网络架构</a></li>
+                <li><a href="#" onclick="showSection('practice')">实战演练</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- 概览页 -->
+    <div class="section active" id="overview">
+        <h1 class="section-title">神经网络知识全景</h1>
+        <p class="section-subtitle">从零开始理解深度学习的基础——交互式可视化学习平台</p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3>生物神经元启发</h3>
+                <p>人工神经网络的设计灵感来源于生物神经系统。生物神经元通过树突接收信号，在胞体处理后通过轴突传递。人工神经元模拟了这一过程：接收输入、加权求和、激活输出。</p>
+            </div>
+            <div class="card">
+                <h3>深度学习革命</h3>
+                <p>从感知机(1958)到深度神经网络(2012)，神经网络经历了从简单线性分类器到复杂多层架构的演变。现代深度学习在图像识别、自然语言处理等领域取得了突破性进展。</p>
+            </div>
+            <div class="card">
+                <h3>核心组成要素</h3>
+                <p>神经网络由<strong>神经元</strong>、<strong>权重</strong>、<strong>偏置</strong>、<strong>激活函数</strong>和<strong>损失函数</strong>五大核心要素组成。理解这些基础是掌握深度学习的关键。</p>
+            </div>
+            <div class="card">
+                <h3>学习目标</h3>
+                <p>通过本平台的交互式演示，你将理解：神经元如何计算、信息如何前向传播、误差如何反向传递、以及不同激活函数的特性与适用场景。</p>
+            </div>
+        </div>
+
+        <div class="canvas-container">
+            <div class="canvas-title">神经网络发展历程时间线</div>
+            <canvas id="timelineCanvas" width="1200" height="300"></canvas>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: 14%"></div>
+        </div>
+        <p style="text-align: center; color: var(--text-muted);">学习进度: 1/7 章节</p>
+    </div>
+
+    <!-- 神经元页 -->
+    <div class="section" id="neuron">
+        <h1 class="section-title">人工神经元模型</h1>
+        <p class="section-subtitle">理解神经网络的基本计算单元——从输入到输出的完整过程</p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3>数学模型</h3>
+                <p>人工神经元接收多个输入 x1, x2, ..., xn，每个输入对应一个权重 w1, w2, ..., wn，加上偏置 b，经过激活函数 f 产生输出：</p>
+                <div class="formula-box">
+                    y = f(sum(wi*xi) + b) = f(W·X + b)
+                </div>
+            </div>
+            <div class="card">
+                <h3>参数作用</h3>
+                <p><strong>权重(W)</strong>：决定输入信号的重要性，正值表示促进作用，负值表示抑制作用。<br><br>
+                <strong>偏置(b)</strong>：调整激活函数的阈值，使神经元能够适应不同的数据分布。<br><br>
+                <strong>激活函数</strong>：引入非线性，使网络能够学习复杂的模式。</p>
+            </div>
+        </div>
+
+        <div class="canvas-container">
+            <div class="canvas-title">交互式神经元模型 (调整滑块观察输出变化)</div>
+            <canvas id="neuronCanvas" width="800" height="400"></canvas>
+            <div class="controls">
+                <div class="slider-container">
+                    <label>权重 w1</label>
+                    <input type="range" id="w1" min="-2" max="2" step="0.1" value="0.5" oninput="updateNeuron()">
+                    <span id="w1-val">0.5</span>
+                </div>
+                <div class="slider-container">
+                    <label>权重 w2</label>
+                    <input type="range" id="w2" min="-2" max="2" step="0.1" value="-0.3" oninput="updateNeuron()">
+                    <span id="w2-val">-0.3</span>
+                </div>
+                <div class="slider-container">
+                    <label>偏置 b</label>
+                    <input type="range" id="bias" min="-2" max="2" step="0.1" value="0.1" oninput="updateNeuron()">
+                    <span id="bias-val">0.1</span>
+                </div>
+                <button class="btn btn-secondary" onclick="randomizeNeuron()">随机参数</button>
+            </div>
+            <div class="result-display">
+                <div>加权求和: <span class="result-value" id="sum-display">0.00</span></div>
+                <div style="margin-top: 0.5rem;">激活输出: <span class="result-value" id="output-display">0.00</span></div>
+            </div>
+        </div>
+
+        <div class="code-block">
+            <pre><span class="code-comment"># Python实现单个神经元</span>
+<span class="code-keyword">import</span> numpy <span class="code-keyword">as</span> np
+
+<span class="code-keyword">class</span> <span class="code-function">Neuron</span>:
+    <span class="code-keyword">def</span> <span class="code-function">__init__</span>(self, weights, bias):
+        self.weights = np.array(weights)
+        self.bias = bias
+
+    <span class="code-keyword">def</span> <span class="code-function">forward</span>(self, inputs):
+        total = np.dot(self.weights, inputs) + self.bias
+        output = <span class="code-number">1</span> / (<span class="code-number">1</span> + np.exp(-total))
+        <span class="code-keyword">return</span> output
+
+neuron = Neuron(weights=[<span class="code-number">0.5</span>, <span class="code-number">-0.3</span>], bias=<span class="code-number">0.1</span>)
+result = neuron.forward([<span class="code-number">1.0</span>, <span class="code-number">0.5</span>])
+<span class="code-function">print</span>(<span class="code-string">f"输出: {result:.4f}"</span>)  <span class="code-comment"># 输出: 0.5744</span></pre>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: 28%"></div>
+        </div>
+        <p style="text-align: center; color: var(--text-muted);">学习进度: 2/7 章节</p>
+    </div>
+
+    <!-- 前向传播页 -->
+    <div class="section" id="forward">
+        <h1 class="section-title">前向传播 (Forward Propagation)</h1>
+        <p class="section-subtitle">数据如何在神经网络中逐层传递，从输入到预测的完整流程</p>
+
+        <div class="steps">
+            <div class="step active">
+                <div class="step-circle">1</div>
+                <div class="step-label">输入层</div>
+            </div>
+            <div class="step">
+                <div class="step-circle">2</div>
+                <div class="step-label">加权求和</div>
+            </div>
+            <div class="step">
+                <div class="step-circle">3</div>
+                <div class="step-label">激活函数</div>
+            </div>
+            <div class="step">
+                <div class="step-circle">4</div>
+                <div class="step-label">隐藏层</div>
+            </div>
+            <div class="step">
+                <div class="step-circle">5</div>
+                <div class="step-label">输出层</div>
+            </div>
+        </div>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3>矩阵运算视角</h3>
+                <p>前向传播本质上是矩阵乘法与激活函数的复合运算。对于第 l 层：</p>
+                <div class="formula-box">
+                    Z[l] = W[l] · A[l-1] + b[l]<br>
+                    A[l] = f(Z[l])
+                </div>
+                <p>其中 W 是权重矩阵，A 是激活值，b 是偏置向量，f 是激活函数。</p>
+            </div>
+            <div class="card">
+                <h3>信息流动</h3>
+                <p>1. <strong>输入层</strong>：接收原始数据特征<br>
+                2. <strong>隐藏层</strong>：提取并组合特征<br>
+                3. <strong>输出层</strong>：产生最终预测<br><br>
+                每一层都在前一层表示的基础上学习更抽象的特征。</p>
+            </div>
+        </div>
+
+        <div class="canvas-container">
+            <div class="canvas-title">前向传播可视化 (点击"开始传播"观察数据流动)</div>
+            <canvas id="forwardCanvas" width="1000" height="450"></canvas>
+            <div class="controls">
+                <button class="btn btn-primary" id="forwardBtn" onclick="startForwardPropagation()">开始传播</button>
+                <button class="btn btn-secondary" onclick="resetForward()">重置</button>
+                <div class="slider-container">
+                    <label>传播速度</label>
+                    <input type="range" id="speed" min="1" max="10" value="5">
+                </div>
+            </div>
+        </div>
+
+        <div class="code-block">
+            <pre><span class="code-comment"># 前向传播完整实现</span>
+<span class="code-keyword">def</span> <span class="code-function">forward_propagation</span>(X, parameters):
+    caches = []
+    A = X
+    L = <span class="code-function">len</span>(parameters) // <span class="code-number">2</span>
+
+    <span class="code-keyword">for</span> l <span class="code-keyword">in</span> <span class="code-function">range</span>(<span class="code-number">1</span>, L):
+        A_prev = A
+        Z = np.dot(parameters[<span class="code-string">f'W{l}'</span>], A_prev) + parameters[<span class="code-string">f'b{l}'</span>]
+        A = np.maximum(<span class="code-number">0</span>, Z)  <span class="code-comment"># ReLU</span>
+        caches.append((A_prev, parameters[<span class="code-string">f'W{l}'</span>], parameters[<span class="code-string">f'b{l}'</span>], Z))
+
+    ZL = np.dot(parameters[<span class="code-string">f'W{L}'</span>], A) + parameters[<span class="code-string">f'b{L}'</span>]
+    AL = <span class="code-number">1</span> / (<span class="code-number">1</span> + np.exp(-ZL))  <span class="code-comment"># Sigmoid输出</span>
+    <span class="code-keyword">return</span> AL, caches</pre>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: 42%"></div>
+        </div>
+        <p style="text-align: center; color: var(--text-muted);">学习进度: 3/7 章节</p>
+    </div>
+
+    <!-- 激活函数页 -->
+    <div class="section" id="activation">
+        <h1 class="section-title">激活函数 (Activation Functions)</h1>
+        <p class="section-subtitle">为神经网络引入非线性，使其能够学习任意复杂函数</p>
+
+        <div class="tabs">
+            <div class="tab active" onclick="showActivationTab('sigmoid')">Sigmoid</div>
+            <div class="tab" onclick="showActivationTab('tanh')">Tanh</div>
+            <div class="tab" onclick="showActivationTab('relu')">ReLU</div>
+            <div class="tab" onclick="showActivationTab('leakyrelu')">Leaky ReLU</div>
+            <div class="tab" onclick="showActivationTab('softmax')">Softmax</div>
+        </div>
+
+        <div class="tab-content active" id="sigmoid-tab">
+            <div class="card-grid">
+                <div class="card">
+                    <h3>Sigmoid 函数</h3>
+                    <div class="formula-box">
+                        sigmoid(x) = <span class="highlight">1 / (1 + e^(-x))</span>
+                    </div>
+                    <p><strong>特点：</strong>输出范围 (0, 1)，平滑可导<br>
+                    <strong>优点：</strong>输出可解释为概率，适合二分类输出层<br>
+                    <strong>缺点：</strong>存在梯度消失问题，输出非零中心化<br>
+                    <strong>使用场景：</strong>二分类问题的输出层</p>
+                </div>
+                <div class="card">
+                    <h3>函数图像</h3>
+                    <canvas id="sigmoidChart" width="400" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="tanh-tab">
+            <div class="card-grid">
+                <div class="card">
+                    <h3>Tanh 函数</h3>
+                    <div class="formula-box">
+                        tanh(x) = <span class="highlight">(e^x - e^(-x)) / (e^x + e^(-x))</span>
+                    </div>
+                    <p><strong>特点：</strong>输出范围 (-1, 1)，零中心化<br>
+                    <strong>优点：</strong>输出均值为0，收敛速度比Sigmoid快<br>
+                    <strong>缺点：</strong>仍存在梯度消失问题<br>
+                    <strong>使用场景：</strong>隐藏层（RNN中常用）</p>
+                </div>
+                <div class="card">
+                    <h3>函数图像</h3>
+                    <canvas id="tanhChart" width="400" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="relu-tab">
+            <div class="card-grid">
+                <div class="card">
+                    <h3>ReLU 函数</h3>
+                    <div class="formula-box">
+                        ReLU(x) = <span class="highlight">max(0, x)</span>
+                    </div>
+                    <p><strong>特点：</strong>计算简单，正区间梯度恒为1<br>
+                    <strong>优点：</strong>缓解梯度消失，加速收敛，计算高效<br>
+                    <strong>缺点：</strong>存在神经元死亡问题（负区间梯度为0）<br>
+                    <strong>使用场景：</strong>隐藏层（最常用）</p>
+                </div>
+                <div class="card">
+                    <h3>函数图像</h3>
+                    <canvas id="reluChart" width="400" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="leakyrelu-tab">
+            <div class="card-grid">
+                <div class="card">
+                    <h3>Leaky ReLU 函数</h3>
+                    <div class="formula-box">
+                        LeakyReLU(x) = <span class="highlight">max(0.01x, x)</span>
+                    </div>
+                    <p><strong>特点：</strong>负区间保留微小梯度<br>
+                    <strong>优点：</strong>解决ReLU神经元死亡问题<br>
+                    <strong>缺点：</strong>需要额外超参数 alpha<br>
+                    <strong>使用场景：</strong>需要避免神经元死亡的隐藏层</p>
+                </div>
+                <div class="card">
+                    <h3>函数图像</h3>
+                    <canvas id="leakyreluChart" width="400" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="softmax-tab">
+            <div class="card-grid">
+                <div class="card">
+                    <h3>Softmax 函数</h3>
+                    <div class="formula-box">
+                        softmax(xi) = <span class="highlight">e^xi / sum(e^xj)</span>
+                    </div>
+                    <p><strong>特点：</strong>将向量转换为概率分布<br>
+                    <strong>优点：</strong>输出之和为1，适合多分类<br>
+                    <strong>缺点：</strong>计算量大，存在数值稳定性问题<br>
+                    <strong>使用场景：</strong>多分类问题的输出层</p>
+                </div>
+                <div class="card">
+                    <h3>函数图像</h3>
+                    <canvas id="softmaxChart" width="400" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="canvas-container">
+            <div class="canvas-title">激活函数对比 (交互式绘制)</div>
+            <canvas id="activationCanvas" width="1000" height="400"></canvas>
+            <div class="controls">
+                <button class="btn btn-secondary" onclick="drawSigmoid()">Sigmoid</button>
+                <button class="btn btn-secondary" onclick="drawTanh()">Tanh</button>
+                <button class="btn btn-secondary" onclick="drawReLU()">ReLU</button>
+                <button class="btn btn-secondary" onclick="drawLeakyReLU()">Leaky ReLU</button>
+                <button class="btn btn-primary" onclick="drawAllActivations()">全部对比</button>
+            </div>
+        </div>
+
+        <table class="comparison-table">
+            <thead>
+                <tr>
+                    <th>激活函数</th>
+                    <th>输出范围</th>
+                    <th>梯度消失</th>
+                    <th>计算复杂度</th>
+                    <th>推荐使用层</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>Sigmoid</td><td>(0, 1)</td><td>严重</td><td>高</td><td>二分类输出层</td></tr>
+                <tr><td>Tanh</td><td>(-1, 1)</td><td>严重</td><td>高</td><td>RNN隐藏层</td></tr>
+                <tr><td>ReLU</td><td>[0, +inf)</td><td>部分缓解</td><td>低</td><td>隐藏层(默认首选)</td></tr>
+                <tr><td>Leaky ReLU</td><td>(-inf, +inf)</td><td>缓解</td><td>低</td><td>隐藏层</td></tr>
+                <tr><td>Softmax</td><td>(0,1)概率和为1</td><td>-</td><td>高</td><td>多分类输出层</td></tr>
+            </tbody>
+        </table>
+
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: 56%"></div>
+        </div>
+        <p style="text-align: center; color: var(--text-muted);">学习进度: 4/7 章节</p>
+    </div>
+
+    <!-- 反向传播页 -->
+    <div class="section" id="backprop">
+        <h1 class="section-title">反向传播 (Backpropagation)</h1>
+        <p class="section-subtitle">误差如何从输出层逐层回传，自动计算每个参数的梯度</p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3>核心思想</h3>
+                <p>反向传播基于链式法则，将损失函数对输出层的梯度，逐层向前传递，计算每一层参数的梯度。这是训练神经网络的核心算法。</p>
+                <div class="formula-box">
+                    dL/dW[l] = dL/dA[l] * dA[l]/dZ[l] * dZ[l]/dW[l]<br><br>
+                    参数更新: W[l] := W[l] - alpha * dL/dW[l]
+                </div>
+            </div>
+            <div class="card">
+                <h3>计算流程</h3>
+                <p>1. <strong>计算输出层误差</strong>：delta[L] = grad_A L * f'(Z[L])<br>
+                2. <strong>反向传递误差</strong>：delta[l] = (W[l+1]^T * delta[l+1]) * f'(Z[l])<br>
+                3. <strong>计算参数梯度</strong>：dL/dW[l] = delta[l] * A[l-1]^T<br>
+                4. <strong>更新参数</strong>：使用梯度下降优化</p>
+            </div>
+        </div>
+
+        <div class="canvas-container">
+            <div class="canvas-title">反向传播可视化 (观察梯度如何从输出层回传)</div>
+            <canvas id="backpropCanvas" width="1000" height="450"></canvas>
+            <div class="controls">
+                <button class="btn btn-primary" id="backpropBtn" onclick="startBackprop()">开始反向传播</button>
+                <button class="btn btn-secondary" onclick="resetBackprop()">重置</button>
+                <div class="slider-container">
+                    <label>学习率 alpha</label>
+                    <input type="range" id="lr" min="0.001" max="0.5" step="0.001" value="0.01">
+                    <span id="lr-val">0.01</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="code-block">
+            <pre><span class="code-comment"># 反向传播核心实现</span>
+<span class="code-keyword">def</span> <span class="code-function">backward_propagation</span>(AL, Y, caches):
+    grads = {}
+    L = <span class="code-function">len</span>(caches)
+    m = AL.shape[<span class="code-number">1</span>]
+    Y = Y.reshape(AL.shape)
+
+    <span class="code-comment"># 输出层梯度</span>
+    dAL = -(np.divide(Y, AL) - np.divide(<span class="code-number">1</span> - Y, <span class="code-number">1</span> - AL))
+    current_cache = caches[L-<span class="code-number">1</span>]
+    grads[<span class="code-string">"dA"</span> + <span class="code-function">str</span>(L-<span class="code-number">1</span>)], grads[<span class="code-string">"dW"</span> + <span class="code-function">str</span>(L)], grads[<span class="code-string">"db"</span> + <span class="code-function">str</span>(L)] = \
+        linear_activation_backward(dAL, current_cache, <span class="code-string">"sigmoid"</span>)
+
+    <span class="code-comment"># 隐藏层梯度</span>
+    <span class="code-keyword">for</span> l <span class="code-keyword">in</span> <span class="code-function">reversed</span>(<span class="code-function">range</span>(L-<span class="code-number">1</span>)):
+        current_cache = caches[l]
+        dA_prev, dW, db = linear_activation_backward(
+            grads[<span class="code-string">"dA"</span> + <span class="code-function">str</span>(l + <span class="code-number">1</span>)], current_cache, <span class="code-string">"relu"</span>)
+        grads[<span class="code-string">"dA"</span> + <span class="code-function">str</span>(l)] = dA_prev
+        grads[<span class="code-string">"dW"</span> + <span class="code-function">str</span>(l + <span class="code-number">1</span>)] = dW
+        grads[<span class="code-string">"db"</span> + <span class="code-function">str</span>(l + <span class="code-number">1</span>)] = db
+
+    <span class="code-keyword">return</span> grads</pre>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: 70%"></div>
+        </div>
+        <p style="text-align: center; color: var(--text-muted);">学习进度: 5/7 章节</p>
+    </div>
+
+    <!-- 网络架构页 -->
+    <div class="section" id="architecture">
+        <h1 class="section-title">神经网络架构</h1>
+        <p class="section-subtitle">从浅层网络到深度网络，理解不同架构的设计原理</p>
+
+        <div class="tabs">
+            <div class="tab active" onclick="showArchTab('mlp')">全连接网络(MLP)</div>
+            <div class="tab" onclick="showArchTab('cnn')">卷积网络(CNN)</div>
+            <div class="tab" onclick="showArchTab('rnn')">循环网络(RNN)</div>
+            <div class="tab" onclick="showArchTab('transformer')">Transformer</div>
+        </div>
+
+        <div class="tab-content active" id="mlp-tab">
+            <div class="card-grid">
+                <div class="card">
+                    <h3>多层感知机 (MLP)</h3>
+                    <p>最简单的神经网络架构，每一层神经元与下一层所有神经元全连接。适合处理结构化表格数据。</p>
+                    <div class="formula-box">
+                        层数: 输入层 -> 隐藏层 -> ... -> 输出层<br>
+                        参数量: sum(nl * n(l-1) + nl)
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>局限性</h3>
+                    <p>参数量随输入维度指数增长<br>
+                    忽略数据的空间/时序结构<br>
+                    容易过拟合<br>
+                    不适合图像、文本等非结构化数据</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="cnn-tab">
+            <div class="card-grid">
+                <div class="card">
+                    <h3>卷积神经网络 (CNN)</h3>
+                    <p>专为图像数据设计，通过卷积核提取局部特征，参数共享大幅减少参数量。</p>
+                    <div class="formula-box">
+                        卷积: (I * K)(i,j) = sum_m sum_n I(i+m,j+n)*K(m,n)<br>
+                        池化: 下采样保留主要特征
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>核心组件</h3>
+                    <p>卷积层：提取边缘、纹理等局部特征<br>
+                    池化层：降维，增强平移不变性<br>
+                    全连接层：最终分类<br>
+                    经典架构：LeNet -> AlexNet -> VGG -> ResNet</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="rnn-tab">
+            <div class="card-grid">
+                <div class="card">
+                    <h3>循环神经网络 (RNN)</h3>
+                    <p>专为序列数据设计，具有记忆能力，能处理变长输入。适合文本、时间序列等数据。</p>
+                    <div class="formula-box">
+                        ht = tanh(Whh*ht-1 + Wxh*xt + b)<br>
+                        yt = Why*ht + by
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>变体架构</h3>
+                    <p>LSTM：长短期记忆，解决长期依赖<br>
+                    GRU：门控循环单元，简化版LSTM<br>
+                    双向RNN：同时考虑过去和未来信息<br>
+                    深度RNN：堆叠多层RNN</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="transformer-tab">
+            <div class="card-grid">
+                <div class="card">
+                    <h3>Transformer</h3>
+                    <p>基于自注意力机制，完全摒弃循环结构，可并行计算。现代大语言模型的基础架构。</p>
+                    <div class="formula-box">
+                        Attention(Q,K,V) = softmax(QK^T/sqrt(dk)) * V<br>
+                        多头: MultiHead = Concat(head1,...,headh) * WO
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>核心创新</h3>
+                    <p>自注意力：全局依赖建模<br>
+                    位置编码：注入序列位置信息<br>
+                    残差连接：缓解梯度消失<br>
+                    层归一化：稳定训练</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="canvas-container">
+            <div class="canvas-title">网络架构可视化 (点击切换不同架构)</div>
+            <canvas id="archCanvas" width="1000" height="400"></canvas>
+            <div class="controls">
+                <button class="btn btn-secondary" onclick="drawMLP()">MLP</button>
+                <button class="btn btn-secondary" onclick="drawCNN()">CNN</button>
+                <button class="btn btn-secondary" onclick="drawRNN()">RNN</button>
+                <button class="btn btn-secondary" onclick="drawTransformer()">Transformer</button>
+            </div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: 85%"></div>
+        </div>
+        <p style="text-align: center; color: var(--text-muted);">学习进度: 6/7 章节</p>
+    </div>
+
+    <!-- 实战演练页 -->
+    <div class="section" id="practice">
+        <h1 class="section-title">实战演练</h1>
+        <p class="section-subtitle">通过交互式模拟，深入理解神经网络的训练过程</p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3>XOR问题求解</h3>
+                <p>经典的非线性分类问题。单层感知机无法解决，但含有一个隐藏层的神经网络可以轻松处理。调整下方参数，观察决策边界变化。</p>
+            </div>
+            <div class="card">
+                <h3>训练过程监控</h3>
+                <p>实时观察损失函数下降、权重更新、以及网络对训练数据的拟合情况。理解过拟合与欠拟合的表现。</p>
+            </div>
+        </div>
+
+        <div class="canvas-container">
+            <div class="canvas-title">XOR分类模拟器 (调整参数训练网络)</div>
+            <div style="display: flex; gap: 2rem; flex-wrap: wrap; justify-content: center;">
+                <canvas id="xorCanvas" width="500" height="500"></canvas>
+                <canvas id="lossCanvas" width="500" height="250"></canvas>
+            </div>
+            <div class="controls">
+                <button class="btn btn-primary" id="trainBtn" onclick="toggleTraining()">开始训练</button>
+                <button class="btn btn-secondary" onclick="resetXOR()">重置</button>
+                <div class="slider-container">
+                    <label>学习率</label>
+                    <input type="range" id="xor-lr" min="0.01" max="1" step="0.01" value="0.5">
+                    <span id="xor-lr-val">0.5</span>
+                </div>
+                <div class="slider-container">
+                    <label>隐藏层神经元</label>
+                    <input type="range" id="hidden-units" min="1" max="8" step="1" value="2">
+                    <span id="hidden-val">2</span>
+                </div>
+            </div>
+            <div class="result-display">
+                <div>当前损失: <span class="result-value" id="current-loss">1.0000</span></div>
+                <div style="margin-top: 0.5rem;">训练轮次: <span class="result-value" id="epoch-display">0</span></div>
+            </div>
+        </div>
+
+        <div class="card-grid" style="margin-top: 3rem;">
+            <div class="card">
+                <h3>关键洞察</h3>
+                <p>1. <strong>隐藏层必要性</strong>：没有隐藏层，网络只能学习线性决策边界<br>
+                2. <strong>学习率影响</strong>：过大导致震荡，过小收敛缓慢<br>
+                3. <strong>初始化重要</strong>：不良初始化可能导致训练失败<br>
+                4. <strong>局部最优</strong>：非凸损失函数可能存在多个极小值</p>
+            </div>
+            <div class="card">
+                <h3>总结回顾</h3>
+                <p>你已经学习了：<br>
+                神经元数学模型<br>
+                前向传播机制<br>
+                激活函数特性<br>
+                反向传播算法<br>
+                网络架构演变<br>
+                实战训练模拟</p>
+            </div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: 100%"></div>
+        </div>
+        <p style="text-align: center; color: var(--text-muted);">学习进度: 7/7 章节 恭喜完成！</p>
+    </div>
+
+    <script>
+        // ==================== 全局变量 ====================
+        let currentSection = 'overview';
+        let animationId = null;
+        let trainingInterval = null;
+        let isTraining = false;
+
+        // ==================== 导航功能 ====================
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+            event.target.classList.add('active');
+            currentSection = sectionId;
+            window.scrollTo(0, 0);
+
+            setTimeout(() => {
+                if (sectionId === 'overview') drawTimeline();
+                if (sectionId === 'neuron') updateNeuron();
+                if (sectionId === 'forward') drawForwardNetwork();
+                if (sectionId === 'activation') {
+                    drawAllActivations();
+                    drawSigmoidChart();
+                    drawTanhChart();
+                    drawReLUChart();
+                    drawLeakyReLUChart();
+                    drawSoftmaxChart();
+                }
+                if (sectionId === 'backprop') drawBackpropNetwork();
+                if (sectionId === 'architecture') drawMLP();
+                if (sectionId === 'practice') initXOR();
+            }, 100);
+        }
+
+        function toggleMobileMenu() {
+            const nav = document.getElementById('navLinks');
+            nav.style.display = nav.style.display === 'flex' ? 'none' : 'flex';
+            nav.style.flexDirection = 'column';
+            nav.style.position = 'absolute';
+            nav.style.top = '60px';
+            nav.style.right = '20px';
+            nav.style.background = 'var(--bg-card)';
+            nav.style.padding = '1rem';
+            nav.style.borderRadius = '8px';
+            nav.style.border = '1px solid var(--bg-light)';
+        }
+
+        // ==================== 粒子背景 ====================
+        function initParticles() {
+            const canvas = document.getElementById('particles-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const particles = [];
+            for (let i = 0; i < 50; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.5,
+                    vy: (Math.random() - 0.5) * 0.5,
+                    radius: Math.random() * 2 + 1
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                particles.forEach((p, i) => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+
+                    if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                    if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(99, 102, 241, 0.3)';
+                    ctx.fill();
+
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const dx = particles[j].x - p.x;
+                        const dy = particles[j].y - p.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        if (dist < 150) {
+                            ctx.beginPath();
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(particles[j].x, particles[j].y);
+                            ctx.strokeStyle = `rgba(99, 102, 241, ${0.1 * (1 - dist / 150)})`;
+                            ctx.lineWidth = 0.5;
+                            ctx.stroke();
+                        }
+                    }
+                });
+
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        // ==================== 时间线画布 ====================
+        function drawTimeline() {
+            const canvas = document.getElementById('timelineCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+
+            ctx.clearRect(0, 0, w, h);
+
+            const events = [
+                { year: '1943', title: 'MP模型', desc: 'McCulloch-Pitts神经元模型' },
+                { year: '1958', title: '感知机', desc: 'Rosenblatt提出感知机算法' },
+                { year: '1986', title: '反向传播', desc: 'Rumelhart等人提出BP算法' },
+                { year: '1998', title: 'LeNet-5', desc: 'CNN用于手写数字识别' },
+                { year: '2006', title: '深度学习', desc: 'Hinton提出深度信念网络' },
+                { year: '2012', title: 'AlexNet', desc: 'ImageNet竞赛突破' },
+                { year: '2017', title: 'Transformer', desc: 'Attention is All You Need' },
+                { year: '2022', title: 'ChatGPT', desc: '大语言模型爆发' }
+            ];
+
+            const timelineY = h / 2;
+            const startX = 80;
+            const endX = w - 80;
+            const step = (endX - startX) / (events.length - 1);
+
+            ctx.strokeStyle = '#6366f1';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(startX, timelineY);
+            ctx.lineTo(endX, timelineY);
+            ctx.stroke();
+
+            events.forEach((e, i) => {
+                const x = startX + i * step;
+                const isTop = i % 2 === 0;
+                const y = isTop ? timelineY - 60 : timelineY + 60;
+
+                ctx.beginPath();
+                ctx.arc(x, timelineY, 8, 0, Math.PI * 2);
+                ctx.fillStyle = '#6366f1';
+                ctx.fill();
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(x, timelineY);
+                ctx.lineTo(x, y);
+                ctx.strokeStyle = 'rgba(99, 102, 241, 0.5)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.fillStyle = '#ec4899';
+                ctx.font = 'bold 14px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(e.year, x, y + (isTop ? -10 : 25));
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = 'bold 13px sans-serif';
+                ctx.fillText(e.title, x, y + (isTop ? -25 : 40));
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px sans-serif';
+                ctx.fillText(e.desc, x, y + (isTop ? -40 : 55));
+            });
+        }
+
+        // ==================== 神经元画布 ====================
+        function drawNode(ctx, x, y, r, color, text) {
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fillStyle = color;
+            ctx.fill();
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 12px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, x, y);
+        }
+
+        function updateNeuron() {
+            const canvas = document.getElementById('neuronCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+
+            const w1 = parseFloat(document.getElementById('w1').value);
+            const w2 = parseFloat(document.getElementById('w2').value);
+            const bias = parseFloat(document.getElementById('bias').value);
+            const x1 = 1.0, x2 = 0.5;
+
+            document.getElementById('w1-val').textContent = w1.toFixed(1);
+            document.getElementById('w2-val').textContent = w2.toFixed(1);
+            document.getElementById('bias-val').textContent = bias.toFixed(1);
+
+            const sum = w1 * x1 + w2 * x2 + bias;
+            const output = 1 / (1 + Math.exp(-sum));
+
+            document.getElementById('sum-display').textContent = sum.toFixed(4);
+            document.getElementById('output-display').textContent = output.toFixed(4);
+
+            ctx.clearRect(0, 0, w, h);
+
+            const inputX = 100;
+            const nodeY1 = 100, nodeY2 = 250;
+            const neuronX = 400, neuronY = 175;
+            const outputX = 650;
+
+            ctx.strokeStyle = w1 >= 0 ? '#6366f1' : '#ec4899';
+            ctx.lineWidth = Math.abs(w1) * 3 + 1;
+            ctx.beginPath();
+            ctx.moveTo(inputX + 30, nodeY1);
+            ctx.lineTo(neuronX - 30, neuronY);
+            ctx.stroke();
+
+            ctx.strokeStyle = w2 >= 0 ? '#6366f1' : '#ec4899';
+            ctx.lineWidth = Math.abs(w2) * 3 + 1;
+            ctx.beginPath();
+            ctx.moveTo(inputX + 30, nodeY2);
+            ctx.lineTo(neuronX - 30, neuronY);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#ec4899';
+            ctx.lineWidth = output * 5 + 1;
+            ctx.beginPath();
+            ctx.moveTo(neuronX + 30, neuronY);
+            ctx.lineTo(outputX - 30, neuronY);
+            ctx.stroke();
+
+            drawNode(ctx, inputX, nodeY1, 30, '#06b6d4', 'x1=' + x1);
+            drawNode(ctx, inputX, nodeY2, 30, '#06b6d4', 'x2=' + x2);
+
+            ctx.fillStyle = '#f1f5f9';
+            ctx.font = '14px sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('w1=' + w1.toFixed(1), 220, 125);
+            ctx.fillText('w2=' + w2.toFixed(1), 220, 240);
+
+            drawNode(ctx, neuronX, neuronY, 40, '#6366f1', 'sum+f');
+
+            ctx.fillStyle = '#f59e0b';
+            ctx.font = '14px sans-serif';
+            ctx.fillText('b=' + bias.toFixed(1), neuronX - 20, neuronY + 60);
+
+            drawNode(ctx, outputX, neuronY, 30, '#ec4899', output.toFixed(3));
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '12px sans-serif';
+            ctx.fillText('输入层', inputX - 30, 50);
+            ctx.fillText('计算单元', neuronX - 30, 50);
+            ctx.fillText('输出', outputX - 20, 50);
+        }
+
+        function randomizeNeuron() {
+            document.getElementById('w1').value = (Math.random() * 4 - 2).toFixed(1);
+            document.getElementById('w2').value = (Math.random() * 4 - 2).toFixed(1);
+            document.getElementById('bias').value = (Math.random() * 4 - 2).toFixed(1);
+            updateNeuron();
+        }
+
+        // ==================== 前向传播画布 ====================
+        let forwardAnimating = false;
+        let forwardProgress = 0;
+
+        function drawForwardNetwork() {
+            const canvas = document.getElementById('forwardCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+
+            ctx.clearRect(0, 0, w, h);
+
+            const layers = [3, 4, 4, 2];
+            const layerX = [100, 300, 500, 700];
+            const nodeR = 20;
+
+            for (let l = 0; l < layers.length - 1; l++) {
+                for (let i = 0; i < layers[l]; i++) {
+                    for (let j = 0; j < layers[l + 1]; j++) {
+                        const y1 = h / 2 - (layers[l] - 1) * 40 + i * 80;
+                        const y2 = h / 2 - (layers[l + 1] - 1) * 40 + j * 80;
+
+                        ctx.strokeStyle = 'rgba(99, 102, 241, 0.2)';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(layerX[l] + nodeR, y1);
+                        ctx.lineTo(layerX[l + 1] - nodeR, y2);
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            const colors = ['#06b6d4', '#6366f1', '#6366f1', '#ec4899'];
+            const labels = ['输入层', '隐藏层1', '隐藏层2', '输出层'];
+
+            for (let l = 0; l < layers.length; l++) {
+                for (let i = 0; i < layers[l]; i++) {
+                    const x = layerX[l];
+                    const y = h / 2 - (layers[l] - 1) * 40 + i * 80;
+
+                    let alpha = 1;
+                    if (forwardAnimating) {
+                        const layerProgress = (forwardProgress - l * 0.25) / 0.25;
+                        if (layerProgress < 0) alpha = 0.3;
+                        else if (layerProgress > 1) alpha = 1;
+                        else alpha = 0.3 + layerProgress * 0.7;
+                    }
+
+                    ctx.globalAlpha = alpha;
+                    drawNode(ctx, x, y, nodeR, colors[l], '');
+                    ctx.globalAlpha = 1;
+                }
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '12px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(labels[l], layerX[l], h - 30);
+            }
+
+            if (forwardAnimating && forwardProgress < 1) {
+                const speed = parseInt(document.getElementById('speed').value) || 5;
+                forwardProgress += 0.005 * speed;
+
+                for (let l = 0; l < layers.length - 1; l++) {
+                    const layerProgress = (forwardProgress - l * 0.25) / 0.25;
+                    if (layerProgress > 0 && layerProgress < 1) {
+                        for (let i = 0; i < layers[l]; i++) {
+                            for (let j = 0; j < layers[l + 1]; j++) {
+                                const y1 = h / 2 - (layers[l] - 1) * 40 + i * 80;
+                                const y2 = h / 2 - (layers[l + 1] - 1) * 40 + j * 80;
+                                const px = layerX[l] + nodeR + (layerX[l + 1] - layerX[l] - 2 * nodeR) * layerProgress;
+                                const py = y1 + (y2 - y1) * layerProgress;
+
+                                ctx.beginPath();
+                                ctx.arc(px, py, 4, 0, Math.PI * 2);
+                                ctx.fillStyle = '#ec4899';
+                                ctx.fill();
+                            }
+                        }
+                    }
+                }
+
+                animationId = requestAnimationFrame(drawForwardNetwork);
+            } else if (forwardAnimating) {
+                forwardAnimating = false;
+                document.getElementById('forwardBtn').textContent = '开始传播';
+            }
+        }
+
+        function startForwardPropagation() {
+            if (forwardAnimating) return;
+            forwardAnimating = true;
+            forwardProgress = 0;
+            document.getElementById('forwardBtn').textContent = '传播中...';
+            drawForwardNetwork();
+        }
+
+        function resetForward() {
+            forwardAnimating = false;
+            forwardProgress = 0;
+            if (animationId) cancelAnimationFrame(animationId);
+            document.getElementById('forwardBtn').textContent = '开始传播';
+            drawForwardNetwork();
+        }
+
+        // ==================== 激活函数画布 ====================
+        function drawFunction(ctx, w, h, fn, color, label) {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let px = 0; px < w; px++) {
+                const x = (px / w) * 10 - 5;
+                const y = fn(x);
+                const py = h / 2 - y * (h / 4);
+                if (px === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(0, h / 2);
+            ctx.lineTo(w, h / 2);
+            ctx.moveTo(w / 2, 0);
+            ctx.lineTo(w / 2, h);
+            ctx.stroke();
+
+            ctx.fillStyle = color;
+            ctx.font = 'bold 14px sans-serif';
+            ctx.fillText(label, 10, 20);
+        }
+
+        function drawAllActivations() {
+            const canvas = document.getElementById('activationCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+
+            ctx.clearRect(0, 0, w, h);
+
+            drawFunction(ctx, w, h, x => 1 / (1 + Math.exp(-x)), '#ec4899', 'Sigmoid');
+            drawFunction(ctx, w, h, x => Math.tanh(x), '#06b6d4', 'Tanh');
+            drawFunction(ctx, w, h, x => Math.max(0, x), '#6366f1', 'ReLU');
+            drawFunction(ctx, w, h, x => Math.max(0.01 * x, x), '#22c55e', 'Leaky ReLU');
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '12px sans-serif';
+            ctx.fillText('x轴: 输入值', w - 80, h - 10);
+            ctx.fillText('y轴: 输出值', 10, h - 10);
+        }
+
+        function drawSigmoid() {
+            const canvas = document.getElementById('activationCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawFunction(ctx, canvas.width, canvas.height, x => 1 / (1 + Math.exp(-x)), '#ec4899', 'Sigmoid');
+        }
+
+        function drawTanh() {
+            const canvas = document.getElementById('activationCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawFunction(ctx, canvas.width, canvas.height, x => Math.tanh(x), '#06b6d4', 'Tanh');
+        }
+
+        function drawReLU() {
+            const canvas = document.getElementById('activationCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawFunction(ctx, canvas.width, canvas.height, x => Math.max(0, x), '#6366f1', 'ReLU');
+        }
+
+        function drawLeakyReLU() {
+            const canvas = document.getElementById('activationCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawFunction(ctx, canvas.width, canvas.height, x => Math.max(0.01 * x, x), '#22c55e', 'Leaky ReLU');
+        }
+
+        function drawSigmoidChart() {
+            const canvas = document.getElementById('sigmoidChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawFunction(ctx, canvas.width, canvas.height, x => 1 / (1 + Math.exp(-x)), '#ec4899', '');
+        }
+
+        function drawTanhChart() {
+            const canvas = document.getElementById('tanhChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawFunction(ctx, canvas.width, canvas.height, x => Math.tanh(x), '#06b6d4', '');
+        }
+
+        function drawReLUChart() {
+            const canvas = document.getElementById('reluChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawFunction(ctx, canvas.width, canvas.height, x => Math.max(0, x), '#6366f1', '');
+        }
+
+        function drawLeakyReLUChart() {
+            const canvas = document.getElementById('leakyreluChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawFunction(ctx, canvas.width, canvas.height, x => Math.max(0.01 * x, x), '#22c55e', '');
+        }
+
+        function drawSoftmaxChart() {
+            const canvas = document.getElementById('softmaxChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            // 绘制3个类别的softmax示例
+            const inputs = [-2, -1, 0, 1, 2];
+            const barWidth = w / inputs.length - 10;
+
+            inputs.forEach((val, i) => {
+                const exps = inputs.map(x => Math.exp(x - val));
+                const sum = exps.reduce((a, b) => a + b, 0);
+                const probs = exps.map(e => e / sum);
+
+                const x = i * (w / inputs.length) + 5;
+                let y = h - 30;
+
+                probs.forEach((p, j) => {
+                    const barH = p * (h - 60);
+                    ctx.fillStyle = ['#ec4899', '#6366f1', '#06b6d4'][j];
+                    ctx.fillRect(x, y - barH, barWidth, barH);
+                    y -= barH;
+                });
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('x=' + val, x + barWidth / 2, h - 10);
+            });
+
+            ctx.fillStyle = '#f1f5f9';
+            ctx.font = '12px sans-serif';
+            ctx.fillText('Softmax 概率分布 (3类)', w / 2, 20);
+        }
+
+        function showActivationTab(tabId) {
+            document.querySelectorAll('#activation .tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('#activation .tab-content').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tabId + '-tab').classList.add('active');
+        }
+
+        // ==================== 反向传播画布 ====================
+        let backpropAnimating = false;
+        let backpropProgress = 0;
+
+        function drawBackpropNetwork() {
+            const canvas = document.getElementById('backpropCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+
+            ctx.clearRect(0, 0, w, h);
+
+            const layers = [3, 4, 4, 2];
+            const layerX = [100, 300, 500, 700];
+            const nodeR = 20;
+
+            // 绘制连接
+            for (let l = 0; l < layers.length - 1; l++) {
+                for (let i = 0; i < layers[l]; i++) {
+                    for (let j = 0; j < layers[l + 1]; j++) {
+                        const y1 = h / 2 - (layers[l] - 1) * 40 + i * 80;
+                        const y2 = h / 2 - (layers[l + 1] - 1) * 40 + j * 80;
+
+                        ctx.strokeStyle = 'rgba(99, 102, 241, 0.2)';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(layerX[l] + nodeR, y1);
+                        ctx.lineTo(layerX[l + 1] - nodeR, y2);
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            const colors = ['#06b6d4', '#6366f1', '#6366f1', '#ec4899'];
+            const labels = ['输入层', '隐藏层1', '隐藏层2', '输出层'];
+
+            for (let l = 0; l < layers.length; l++) {
+                for (let i = 0; i < layers[l]; i++) {
+                    const x = layerX[l];
+                    const y = h / 2 - (layers[l] - 1) * 40 + i * 80;
+
+                    let alpha = 1;
+                    if (backpropAnimating) {
+                        const revL = layers.length - 1 - l;
+                        const layerProgress = (backpropProgress - revL * 0.25) / 0.25;
+                        if (layerProgress < 0) alpha = 0.3;
+                        else if (layerProgress > 1) alpha = 1;
+                        else alpha = 0.3 + layerProgress * 0.7;
+                    }
+
+                    ctx.globalAlpha = alpha;
+                    drawNode(ctx, x, y, nodeR, colors[l], '');
+                    ctx.globalAlpha = 1;
+                }
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '12px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(labels[l], layerX[l], h - 30);
+            }
+
+            // 误差流动动画（从右到左）
+            if (backpropAnimating && backpropProgress < 1) {
+                const speed = 3;
+                backpropProgress += 0.005 * speed;
+
+                for (let l = layers.length - 2; l >= 0; l--) {
+                    const revL = layers.length - 2 - l;
+                    const layerProgress = (backpropProgress - revL * 0.25) / 0.25;
+                    if (layerProgress > 0 && layerProgress < 1) {
+                        for (let i = 0; i < layers[l + 1]; i++) {
+                            for (let j = 0; j < layers[l]; j++) {
+                                const y1 = h / 2 - (layers[l + 1] - 1) * 40 + i * 80;
+                                const y2 = h / 2 - (layers[l] - 1) * 40 + j * 80;
+                                const px = layerX[l + 1] - nodeR - (layerX[l + 1] - layerX[l] - 2 * nodeR) * layerProgress;
+                                const py = y1 + (y2 - y1) * layerProgress;
+
+                                ctx.beginPath();
+                                ctx.arc(px, py, 4, 0, Math.PI * 2);
+                                ctx.fillStyle = '#f59e0b';
+                                ctx.fill();
+                            }
+                        }
+                    }
+                }
+
+                animationId = requestAnimationFrame(drawBackpropNetwork);
+            } else if (backpropAnimating) {
+                backpropAnimating = false;
+                document.getElementById('backpropBtn').textContent = '开始反向传播';
+            }
+        }
+
+        function startBackprop() {
+            if (backpropAnimating) return;
+            backpropAnimating = true;
+            backpropProgress = 0;
+            document.getElementById('backpropBtn').textContent = '反向传播中...';
+            drawBackpropNetwork();
+        }
+
+        function resetBackprop() {
+            backpropAnimating = false;
+            backpropProgress = 0;
+            if (animationId) cancelAnimationFrame(animationId);
+            document.getElementById('backpropBtn').textContent = '开始反向传播';
+            drawBackpropNetwork();
+        }
+
+        // ==================== 架构画布 ====================
+        function showArchTab(tabId) {
+            document.querySelectorAll('#architecture .tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('#architecture .tab-content').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tabId + '-tab').classList.add('active');
+        }
+
+        function drawMLP() {
+            const canvas = document.getElementById('archCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            const layers = [4, 6, 6, 3];
+            const layerX = [100, 300, 500, 700];
+            const nodeR = 18;
+            const colors = ['#06b6d4', '#6366f1', '#6366f1', '#ec4899'];
+
+            // 全连接
+            for (let l = 0; l < layers.length - 1; l++) {
+                for (let i = 0; i < layers[l]; i++) {
+                    for (let j = 0; j < layers[l + 1]; j++) {
+                        const y1 = h / 2 - (layers[l] - 1) * 35 + i * 70;
+                        const y2 = h / 2 - (layers[l + 1] - 1) * 35 + j * 70;
+                        ctx.strokeStyle = 'rgba(99, 102, 241, 0.15)';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(layerX[l] + nodeR, y1);
+                        ctx.lineTo(layerX[l + 1] - nodeR, y2);
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            for (let l = 0; l < layers.length; l++) {
+                for (let i = 0; i < layers[l]; i++) {
+                    const x = layerX[l];
+                    const y = h / 2 - (layers[l] - 1) * 35 + i * 70;
+                    drawNode(ctx, x, y, nodeR, colors[l], '');
+                }
+            }
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '14px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('MLP: 全连接网络', w / 2, 30);
+        }
+
+        function drawCNN() {
+            const canvas = document.getElementById('archCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            // 绘制卷积层示意
+            const layers = [
+                { type: 'input', size: 80, color: '#06b6d4', label: '输入图像' },
+                { type: 'conv', size: 60, color: '#6366f1', label: '卷积层' },
+                { type: 'pool', size: 40, color: '#22c55e', label: '池化层' },
+                { type: 'conv', size: 30, color: '#6366f1', label: '卷积层' },
+                { type: 'pool', size: 20, color: '#22c55e', label: '池化层' },
+                { type: 'fc', size: 15, color: '#ec4899', label: '全连接' }
+            ];
+
+            const startX = 80;
+            const gap = 150;
+
+            layers.forEach((layer, i) => {
+                const x = startX + i * gap;
+                const y = h / 2;
+
+                if (layer.type === 'input' || layer.type === 'conv' || layer.type === 'pool') {
+                    ctx.fillStyle = layer.color + '40';
+                    ctx.strokeStyle = layer.color;
+                    ctx.lineWidth = 2;
+                    ctx.fillRect(x - layer.size / 2, y - layer.size / 2, layer.size, layer.size);
+                    ctx.strokeRect(x - layer.size / 2, y - layer.size / 2, layer.size, layer.size);
+                } else {
+                    drawNode(ctx, x, y, layer.size, layer.color, '');
+                }
+
+                if (i < layers.length - 1) {
+                    ctx.strokeStyle = '#334155';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(x + layer.size / 2 + 5, y);
+                    ctx.lineTo(x + gap - layers[i + 1].size / 2 - 5, y);
+                    ctx.stroke();
+                    ctx.fillStyle = '#334155';
+                    ctx.fillText('->', x + gap / 2, y - 5);
+                }
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(layer.label, x, y + layer.size / 2 + 20);
+            });
+
+            ctx.fillStyle = '#f1f5f9';
+            ctx.font = '14px sans-serif';
+            ctx.fillText('CNN: 卷积神经网络', w / 2, 30);
+        }
+
+        function drawRNN() {
+            const canvas = document.getElementById('archCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            const steps = 5;
+            const stepX = w / (steps + 1);
+            const nodeR = 25;
+
+            for (let i = 0; i < steps; i++) {
+                const x = stepX * (i + 1);
+                const y = h / 2;
+
+                // 自循环
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(x, y - nodeR - 10, 15, Math.PI * 0.2, Math.PI * 0.8);
+                ctx.stroke();
+
+                // 节点
+                drawNode(ctx, x, y, nodeR, '#6366f1', 'h' + i);
+
+                // 输入
+                ctx.strokeStyle = '#06b6d4';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(x, y + nodeR + 30);
+                ctx.lineTo(x, y + nodeR);
+                ctx.stroke();
+                drawNode(ctx, x, y + nodeR + 40, 15, '#06b6d4', 'x' + i);
+
+                // 输出
+                ctx.strokeStyle = '#ec4899';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(x, y - nodeR);
+                ctx.lineTo(x, y - nodeR - 30);
+                ctx.stroke();
+                drawNode(ctx, x, y - nodeR - 40, 15, '#ec4899', 'y' + i);
+
+                // 时间步连接
+                if (i < steps - 1) {
+                    ctx.strokeStyle = '#334155';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(x + nodeR, y);
+                    ctx.lineTo(stepX * (i + 2) - nodeR, y);
+                    ctx.stroke();
+                }
+            }
+
+            ctx.fillStyle = '#f1f5f9';
+            ctx.font = '14px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('RNN: 循环神经网络', w / 2, 30);
+        }
+
+        function drawTransformer() {
+            const canvas = document.getElementById('archCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            // 绘制Encoder-Decoder结构
+            const encoderX = 200;
+            const decoderX = 600;
+            const layers = 4;
+            const layerH = 60;
+            const startY = 80;
+
+            // Encoder
+            for (let i = 0; i < layers; i++) {
+                const y = startY + i * layerH;
+                ctx.fillStyle = 'rgba(99, 102, 241, 0.2)';
+                ctx.strokeStyle = '#6366f1';
+                ctx.lineWidth = 2;
+                ctx.fillRect(encoderX - 80, y, 160, 50);
+                ctx.strokeRect(encoderX - 80, y, 160, 50);
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '12px sans-serif';
+                ctx.textAlign = 'center';
+                const labels = ['输入嵌入+位置编码', '多头自注意力', '前馈网络', '输出'];
+                ctx.fillText(labels[i], encoderX, y + 30);
+            }
+
+            // Decoder
+            for (let i = 0; i < layers; i++) {
+                const y = startY + i * layerH;
+                ctx.fillStyle = 'rgba(236, 72, 153, 0.2)';
+                ctx.strokeStyle = '#ec4899';
+                ctx.lineWidth = 2;
+                ctx.fillRect(decoderX - 80, y, 160, 50);
+                ctx.strokeRect(decoderX - 80, y, 160, 50);
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '12px sans-serif';
+                const labels = ['输出嵌入+位置编码', '掩码自注意力', '交叉注意力+FFN', '输出'];
+                ctx.fillText(labels[i], decoderX, y + 30);
+            }
+
+            // Encoder-Decoder连接
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(encoderX + 80, startY + 2 * layerH + 25);
+            ctx.lineTo(decoderX - 80, startY + 2 * layerH + 25);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#f1f5f9';
+            ctx.font = '14px sans-serif';
+            ctx.fillText('Transformer: 自注意力机制', w / 2, 30);
+            ctx.fillStyle = '#6366f1';
+            ctx.fillText('Encoder', encoderX, h - 30);
+            ctx.fillStyle = '#ec4899';
+            ctx.fillText('Decoder', decoderX, h - 30);
+        }
+
+        // ==================== XOR实战演练 ====================
+        let xorWeights = {
+            W1: [[0.5, 0.2], [-0.3, 0.8]],
+            b1: [0.1, -0.1],
+            W2: [[0.4, -0.6]],
+            b2: [0.2]
+        };
+        let xorEpoch = 0;
+        let xorLosses = [];
+        let xorTraining = false;
+
+        function sigmoid(x) {
+            return 1 / (1 + Math.exp(-x));
+        }
+
+        function sigmoidDerivative(x) {
+            const s = sigmoid(x);
+            return s * (1 - s);
+        }
+
+        function forwardXOR(x1, x2) {
+            // 隐藏层
+            const z1 = xorWeights.W1[0][0] * x1 + xorWeights.W1[0][1] * x2 + xorWeights.b1[0];
+            const z2 = xorWeights.W1[1][0] * x1 + xorWeights.W1[1][1] * x2 + xorWeights.b1[1];
+            const a1 = sigmoid(z1);
+            const a2 = sigmoid(z2);
+
+            // 输出层
+            const z3 = xorWeights.W2[0][0] * a1 + xorWeights.W2[0][1] * a2 + xorWeights.b2[0];
+            const a3 = sigmoid(z3);
+
+            return { z1, z2, z3, a1, a2, a3 };
+        }
+
+        function trainXORStep() {
+            const lr = parseFloat(document.getElementById('xor-lr').value);
+            const data = [
+                { x: [0, 0], y: 0 },
+                { x: [0, 1], y: 1 },
+                { x: [1, 0], y: 1 },
+                { x: [1, 1], y: 0 }
+            ];
+
+            let totalLoss = 0;
+
+            data.forEach(d => {
+                const fwd = forwardXOR(d.x[0], d.x[1]);
+                const error = fwd.a3 - d.y;
+                totalLoss += 0.5 * error * error;
+
+                // 反向传播
+                const dZ3 = error * sigmoidDerivative(fwd.z3);
+                const dW2_0 = dZ3 * fwd.a1;
+                const dW2_1 = dZ3 * fwd.a2;
+                const db2 = dZ3;
+
+                const dA1 = dZ3 * xorWeights.W2[0][0];
+                const dA2 = dZ3 * xorWeights.W2[0][1];
+
+                const dZ1 = dA1 * sigmoidDerivative(fwd.z1);
+                const dZ2 = dA2 * sigmoidDerivative(fwd.z2);
+
+                const dW1_00 = dZ1 * d.x[0];
+                const dW1_01 = dZ1 * d.x[1];
+                const dW1_10 = dZ2 * d.x[0];
+                const dW1_11 = dZ2 * d.x[1];
+                const db1_0 = dZ1;
+                const db1_1 = dZ2;
+
+                // 更新权重
+                xorWeights.W2[0][0] -= lr * dW2_0;
+                xorWeights.W2[0][1] -= lr * dW2_1;
+                xorWeights.b2[0] -= lr * db2;
+
+                xorWeights.W1[0][0] -= lr * dW1_00;
+                xorWeights.W1[0][1] -= lr * dW1_01;
+                xorWeights.W1[1][0] -= lr * dW1_10;
+                xorWeights.W1[1][1] -= lr * dW1_11;
+                xorWeights.b1[0] -= lr * db1_0;
+                xorWeights.b1[1] -= lr * db1_1;
+            });
+
+            xorEpoch++;
+            xorLosses.push(totalLoss / data.length);
+            if (xorLosses.length > 200) xorLosses.shift();
+
+            document.getElementById('current-loss').textContent = (totalLoss / data.length).toFixed(4);
+            document.getElementById('epoch-display').textContent = xorEpoch;
+
+            drawXOR();
+            drawLossCurve();
+        }
+
+        function drawXOR() {
+            const canvas = document.getElementById('xorCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // 绘制决策边界
+            const resolution = 50;
+            const cellW = w / resolution;
+            const cellH = h / resolution;
+
+            for (let i = 0; i < resolution; i++) {
+                for (let j = 0; j < resolution; j++) {
+                    const x = i / resolution;
+                    const y = j / resolution;
+                    const fwd = forwardXOR(x, y);
+                    const intensity = fwd.a3;
+
+                    ctx.fillStyle = `rgba(99, 102, 241, ${intensity * 0.5})`;
+                    ctx.fillRect(i * cellW, (resolution - 1 - j) * cellH, cellW + 1, cellH + 1);
+                }
+            }
+
+            // 绘制数据点
+            const points = [
+                { x: 0, y: 0, label: 0 },
+                { x: 0, y: 1, label: 1 },
+                { x: 1, y: 0, label: 1 },
+                { x: 1, y: 1, label: 0 }
+            ];
+
+            points.forEach(p => {
+                const px = p.x * w;
+                const py = (1 - p.y) * h;
+
+                ctx.beginPath();
+                ctx.arc(px, py, 12, 0, Math.PI * 2);
+                ctx.fillStyle = p.label === 1 ? '#ec4899' : '#06b6d4';
+                ctx.fill();
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 14px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(p.label.toString(), px, py);
+            });
+
+            // 标签
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '12px sans-serif';
+            ctx.fillText('XOR 决策边界', w / 2, 20);
+            ctx.fillText('x1', w / 2, h - 10);
+            ctx.save();
+            ctx.translate(15, h / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText('x2', 0, 0);
+            ctx.restore();
+        }
+
+        function drawLossCurve() {
+            const canvas = document.getElementById('lossCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+
+            ctx.clearRect(0, 0, w, h);
+
+            if (xorLosses.length < 2) return;
+
+            const maxLoss = Math.max(...xorLosses, 0.7);
+            const minLoss = Math.min(...xorLosses, 0);
+
+            ctx.strokeStyle = '#6366f1';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+
+            xorLosses.forEach((loss, i) => {
+                const x = (i / (xorLosses.length - 1)) * (w - 40) + 20;
+                const y = h - 30 - ((loss - minLoss) / (maxLoss - minLoss || 1)) * (h - 50);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+
+            // 坐标轴
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(20, 10);
+            ctx.lineTo(20, h - 30);
+            ctx.lineTo(w - 10, h - 30);
+            ctx.stroke();
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '10px sans-serif';
+            ctx.fillText('损失', 5, 20);
+            ctx.fillText('轮次', w - 40, h - 10);
+        }
+
+        function toggleTraining() {
+            if (xorTraining) {
+                xorTraining = false;
+                clearInterval(trainingInterval);
+                document.getElementById('trainBtn').textContent = '开始训练';
+            } else {
+                xorTraining = true;
+                document.getElementById('trainBtn').textContent = '停止训练';
+                trainingInterval = setInterval(trainXORStep, 50);
+            }
+        }
+
+        function resetXOR() {
+            xorTraining = false;
+            clearInterval(trainingInterval);
+            document.getElementById('trainBtn').textContent = '开始训练';
+
+            xorWeights = {
+                W1: [[0.5, 0.2], [-0.3, 0.8]],
+                b1: [0.1, -0.1],
+                W2: [[0.4, -0.6]],
+                b2: [0.2]
+            };
+            xorEpoch = 0;
+            xorLosses = [];
+
+            document.getElementById('current-loss').textContent = '1.0000';
+            document.getElementById('epoch-display').textContent = '0';
+
+            drawXOR();
+            drawLossCurve();
+        }
+
+        function initXOR() {
+            drawXOR();
+            drawLossCurve();
+        }
+
+        // ==================== 初始化 ====================
+        window.onload = function() {
+            initParticles();
+            drawTimeline();
+            updateNeuron();
+
+            // 滑块事件监听
+            document.getElementById('xor-lr').addEventListener('input', function() {
+                document.getElementById('xor-lr-val').textContent = this.value;
+            });
+
+            document.getElementById('hidden-units').addEventListener('input', function() {
+                document.getElementById('hidden-val').textContent = this.value;
+            });
+
+            document.getElementById('lr').addEventListener('input', function() {
+                document.getElementById('lr-val').textContent = this.value;
+            });
+        };
+    </script>
+</body>
+</html>
